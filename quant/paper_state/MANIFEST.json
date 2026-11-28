@@ -1,9 +1,9 @@
 {
  "files": {
   "logs/decisions.jsonl": {
-   "bytes": 674796,
-   "lines": 1781,
-   "sha256": "2f99a0af793e927b484c424666d63b1faebbbfef462fcfa18e9af303e769e809"
+   "bytes": 682229,
+   "lines": 1801,
+   "sha256": "5093402480881380178ce3cbccf85ed9612c028e722f33f4fe536b79cb24fb32"
   },
   "state/bars/BTCUSDT_1h.csv": {
    "bytes": 725,
@@ -22,21 +22,21 @@
    "sha256": "40a49f72045d30eebc4ca07e273215754038e29ccae7315566d4fb37afbcfbb5"
   },
   "state/market.json": {
-   "bytes": 745,
-   "sha256": "10ac1ae6204f3eaa74788da3461a7dc8add0a04424fd04096f703ae2f7b012d6"
+   "bytes": 758,
+   "sha256": "4a4b810a7b5d881a14a7d13a3a12d2aaae6c72166180bc8e6c721c199a46a41c"
   },
   "state/shield.json": {
    "bytes": 659,
    "sha256": "e4e40d21677f1d7996155428e189c42c5c405ace96030727a785b7fdbf59936f"
   },
   "state/status.json": {
-   "bytes": 4809,
-   "sha256": "c4edbd5f34c8cc211e1e4add232a5597857910f772d53982b8e85de24177a876"
+   "bytes": 4820,
+   "sha256": "91b881b90be9c0b90b20b85c45c84a3457dce792abc5848977ef94eb0ff51f93"
   }
  },
  "format": 1,
  "restore": "python3 bot/snapshot.py --restore   (only into an empty bot/state and bot/logs)",
- "taken_at": "2026-11-28T20:07:11.476Z",
- "taken_at_ms": 1795896431476,
+ "taken_at": "2026-11-28T22:07:32.529Z",
+ "taken_at_ms": 1795903652529,
  "what": "minimal durable state of the paper bot (see bot/snapshot.py)"
 }
