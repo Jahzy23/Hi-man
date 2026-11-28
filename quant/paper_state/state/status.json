@@ -70,7 +70,7 @@
    "connects": 1,
    "errors": 0,
    "last_error": "",
-   "messages": 4
+   "messages": 2
   },
   "market-b": {
    "bad_messages": 0,
@@ -78,7 +78,7 @@
    "connects": 1,
    "errors": 0,
    "last_error": "",
-   "messages": 4
+   "messages": 2
   },
   "public": {
    "bad_messages": 0,
@@ -86,38 +86,38 @@
    "connects": 1,
    "errors": 0,
    "last_error": "",
-   "messages": 37
+   "messages": 243
   },
-  "queue": 16
+  "queue": 12
  },
  "filters_verified": false,
  "funding": {
   "BTCUSDT": {
-   "last_mark": 59252.8,
-   "last_r": 8.667e-05,
-   "last_r_e_ms": 1795868846000,
-   "next_ms": 1795881600000,
-   "settled_ms": 1795852800000,
+   "last_mark": 59088.1,
+   "last_r": 5.362e-05,
+   "last_r_e_ms": 1795875102001,
+   "next_ms": null,
+   "settled_ms": 1795881600000,
    "settled_observed": false,
    "settled_rate": null,
    "watch_from_ms": null
   },
   "ETHUSDT": {
-   "last_mark": 1649.41113472,
-   "last_r": 5.932e-05,
-   "last_r_e_ms": 1795868846000,
-   "next_ms": 1795881600000,
-   "settled_ms": 1795852800000,
+   "last_mark": 1641.35148837,
+   "last_r": 9.48e-06,
+   "last_r_e_ms": 1795875102001,
+   "next_ms": null,
+   "settled_ms": 1795881600000,
    "settled_observed": false,
    "settled_rate": null,
    "watch_from_ms": null
   },
   "SOLUSDT": {
-   "last_mark": 70.89239881,
-   "last_r": 7.53e-05,
-   "last_r_e_ms": 1795868846000,
-   "next_ms": 1795881600000,
-   "settled_ms": 1795852800000,
+   "last_mark": 70.29,
+   "last_r": 5.446e-05,
+   "last_r_e_ms": 1795875102001,
+   "next_ms": null,
+   "settled_ms": 1795881600000,
    "settled_observed": false,
    "settled_rate": null,
    "watch_from_ms": null
@@ -130,8 +130,8 @@
    "base_last_bar": "2026-11-27T23:00:00.000Z",
    "first_missing": "2026-11-28T00:00:00.000Z",
    "last_bar": "2026-11-28T01:00:00.000Z",
-   "last_missing": "2026-11-28T13:00:00.000Z",
-   "missing_bars": 13,
+   "last_missing": "2026-11-28T15:00:00.000Z",
+   "missing_bars": 15,
    "own_bars": 4
   },
   "ETHUSDT": {
@@ -140,8 +140,8 @@
    "base_last_bar": "2026-11-27T23:00:00.000Z",
    "first_missing": "2026-11-28T00:00:00.000Z",
    "last_bar": "2026-11-28T01:00:00.000Z",
-   "last_missing": "2026-11-28T13:00:00.000Z",
-   "missing_bars": 13,
+   "last_missing": "2026-11-28T15:00:00.000Z",
+   "missing_bars": 15,
    "own_bars": 4
   },
   "SOLUSDT": {
@@ -150,13 +150,13 @@
    "base_last_bar": "2026-11-27T23:00:00.000Z",
    "first_missing": "2026-11-28T00:00:00.000Z",
    "last_bar": "2026-11-28T01:00:00.000Z",
-   "last_missing": "2026-11-28T13:00:00.000Z",
-   "missing_bars": 13,
+   "last_missing": "2026-11-28T15:00:00.000Z",
+   "missing_bars": 15,
    "own_bars": 4
   }
  },
  "mode": "paper",
- "pid": 252,
+ "pid": 245,
  "running": true,
  "shield": {
   "books": {
@@ -191,7 +191,7 @@
   "healthy_since": null,
   "needs_human": false
  },
- "started": "2026-11-28T14:07:13.211Z",
+ "started": "2026-11-28T16:07:28.750Z",
  "strategies": {
   "leader": {
    "needs": {},
@@ -239,6 +239,6 @@
    "event_ms": 0
   }
  },
- "ts": "2026-11-28T14:07:14.489Z",
- "ts_ms": 1795874834489
+ "ts": "2026-11-28T16:07:30.006Z",
+ "ts_ms": 1795882050006
 }
