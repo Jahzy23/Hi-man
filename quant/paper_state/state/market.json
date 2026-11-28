@@ -1,30 +1,30 @@
 {
  "funding": {
   "BTCUSDT": {
-   "last_mark": 59088.1,
-   "last_r": 5.362e-05,
-   "last_r_e_ms": 1795875102001,
-   "next_ms": null,
+   "last_mark": 59471.1279058,
+   "last_r": 2.652e-05,
+   "last_r_e_ms": 1795882324000,
+   "next_ms": 1795910400000,
    "settled_ms": 1795881600000,
    "settled_observed": false,
    "settled_rate": null,
    "watch_from_ms": null
   },
   "ETHUSDT": {
-   "last_mark": 1641.35148837,
-   "last_r": 9.48e-06,
-   "last_r_e_ms": 1795875102001,
-   "next_ms": null,
+   "last_mark": 1649.03381395,
+   "last_r": 2.552e-05,
+   "last_r_e_ms": 1795882324000,
+   "next_ms": 1795910400000,
    "settled_ms": 1795881600000,
    "settled_observed": false,
    "settled_rate": null,
    "watch_from_ms": null
   },
   "SOLUSDT": {
-   "last_mark": 70.29,
-   "last_r": 5.446e-05,
-   "last_r_e_ms": 1795875102001,
-   "next_ms": null,
+   "last_mark": 70.60085292,
+   "last_r": 3.202e-05,
+   "last_r_e_ms": 1795882324000,
+   "next_ms": 1795910400000,
    "settled_ms": 1795881600000,
    "settled_observed": false,
    "settled_rate": null,
