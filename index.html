@@ -27,14 +27,15 @@
 <meta property="og:title" content="AMOURXBLINKSS — The Lash Tech / Supplier" />
 <meta property="og:description" content="Lash extensions, fills & cluster sets in Pompano Beach, FL. Book your appointment online." />
 <meta property="og:type" content="website" />
-<meta name="theme-color" content="#0a0708" />
+<meta name="theme-color" content="#000000" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Dancing+Script:wght@600;700&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet" />
 <style>
 :root{
-  --bg:#0a0708; --bg-2:#150f13; --card:#1b141a; --sand:#241a22;
-  --pink:#ff4fa6; --pink-2:#ff7bc0; --pink-soft:#ffa9d4; --pink-dim:#b5518a;
+  --bg:#000000; --bg-2:#0a0509; --card:#140b11; --sand:#1e121a;
+  --pink:#ff6ab0; --pink-2:#ff8cc4; --pink-soft:#f6a7d2; --pink-dim:#f37fb7;
+  --rose:#f090c0; --yellow:#e9d069;   /* exact colors sampled from the owner's booking page */
   --text:#f6eef2; --text-dim:#c3b2bc; --white:#fff;
   --line:rgba(255,79,166,.26); --glow:rgba(255,79,166,.55);
   --shadow:0 20px 60px -30px rgba(0,0,0,.9);
@@ -83,7 +84,8 @@ a{color:inherit}
 .avatar img{width:100%;height:100%;object-fit:cover;display:block}
 .eyebrow{text-transform:uppercase;letter-spacing:.4em;font-size:10.5px;color:var(--pink-soft);font-weight:500}
 .brand{font-size:clamp(27px,8.4vw,74px);font-weight:700;line-height:.95;letter-spacing:.005em;max-width:100%}
-.brand .x{font-family:'Dancing Script',cursive;font-weight:700;color:var(--pink);text-shadow:0 0 10px var(--glow)}
+.brand .am{color:var(--pink-soft)}
+.brand .x{font-family:'Dancing Script',cursive;font-weight:700;color:var(--yellow);text-shadow:0 0 10px rgba(233,208,105,.6)}
 .role{text-transform:uppercase;letter-spacing:.2em;font-size:clamp(13px,3.6vw,16px);color:var(--text);font-weight:400}
 .loc{display:inline-flex;align-items:center;gap:7px;color:var(--pink-soft);font-size:14px;letter-spacing:.04em}
 .loc svg{width:15px;height:15px;fill:var(--pink)}
@@ -97,9 +99,9 @@ a{color:inherit}
 .hello .script{display:block;font-size:clamp(56px,17vw,92px);line-height:.8;color:var(--pink);
   text-shadow:0 0 10px var(--glow),0 0 26px rgba(255,79,166,.4);margin:-4px 0 10px}
 .hello .sub{text-transform:uppercase;letter-spacing:.12em;font-size:12.5px;color:var(--text-dim)}
-.tag-chip{display:inline-block;margin-top:14px;border:1px solid var(--line);color:var(--pink-soft);
-  padding:6px 16px;border-radius:999px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;
-  box-shadow:0 0 14px -6px var(--glow)}
+.tag-chip{display:inline-block;margin-top:14px;background:var(--rose);color:#12060d;font-weight:500;
+  padding:7px 18px;border-radius:999px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;
+  box-shadow:0 0 16px -4px var(--glow)}
 .note{border-left:2px solid var(--pink);padding-left:20px}
 .note p{font-size:clamp(15px,4vw,17px);text-transform:uppercase;letter-spacing:.02em;color:var(--text);line-height:1.5}
 .note .sig{font-family:'Dancing Script',cursive;font-size:34px;color:var(--pink-soft);text-transform:none;margin-top:14px;text-shadow:0 0 8px var(--glow)}
@@ -150,12 +152,12 @@ section{padding:50px 0}
 /* ---------- PREPARE CHECKLIST ---------- */
 .prep{display:grid;grid-template-columns:1fr;gap:10px}
 @media(min-width:640px){.prep{grid-template-columns:1fr 1fr}}
-.prep-item{display:flex;align-items:center;gap:12px;background:rgba(255,79,166,.1);
-  border:1px solid var(--line);border-radius:12px;padding:12px 16px;font-size:14px;letter-spacing:.02em;
-  text-transform:uppercase;color:var(--text)}
-.prep-item .ck{flex:0 0 auto;width:22px;height:22px;border-radius:50%;background:var(--pink);
+.prep-item{display:flex;align-items:center;gap:12px;background:var(--rose);
+  border:1px solid transparent;border-radius:12px;padding:12px 16px;font-size:14px;letter-spacing:.02em;
+  text-transform:uppercase;color:#13060d;font-weight:400}
+.prep-item .ck{flex:0 0 auto;width:23px;height:23px;border-radius:50%;background:#0a0508;
   display:flex;align-items:center;justify-content:center}
-.prep-item .ck svg{width:12px;height:12px;stroke:#1a0712;stroke-width:2.6;fill:none}
+.prep-item .ck svg{width:12px;height:12px;stroke:var(--rose);stroke-width:2.6;fill:none}
 
 /* ---------- GALLERY ---------- */
 .gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
@@ -193,7 +195,7 @@ footer p{color:var(--text-dim);font-size:13.5px;margin-top:10px}
     <!-- PHOTO_SLOT: replace inner text with <img src="profile.jpg" alt="Nasia — AMOURXBLINKSS"/> -->
     <div class="avatar">Add your photo</div>
     <div class="eyebrow">Welcome to my booking site</div>
-    <h1 class="brand">AMOUR<span class="x">x</span>BLINKSS</h1>
+    <h1 class="brand"><span class="am">AMOUR</span><span class="x">x</span>BLINKSS</h1>
     <div class="role">The Lash Tech / Supplier</div>
     <div class="loc">
       <svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/></svg>
@@ -424,7 +426,7 @@ footer p{color:var(--text-dim);font-size:13.5px;margin-top:10px}
 
 <!-- FOOTER -->
 <footer>
-  <div class="brand">AMOUR<span class="x">x</span>BLINKSS</div>
+  <div class="brand"><span class="am">AMOUR</span><span class="x">x</span>BLINKSS</div>
   <p>The Lash Tech / Supplier · Pompano Beach, FL · Eastern Time</p>
   <div class="social">
     <!-- INSTAGRAM_URL: confirm this is the right profile link -->
