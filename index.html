@@ -24,16 +24,16 @@
 <meta property="og:title" content="amourxblinkss — Lash Studio" />
 <meta property="og:description" content="Lash extensions, fills & cluster sets. Book your appointment online." />
 <meta property="og:type" content="website" />
-<meta name="theme-color" content="#b76e79" />
+<meta name="theme-color" content="#b7a6eb" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet" />
 <style>
 :root{
-  --cream:#faf4ef; --cream-2:#f3e9e2; --sand:#ece0d6;
-  --rose:#b76e79; --rose-deep:#9b5560; --rose-soft:#d8a7ad;
-  --plum:#3a2d2e; --plum-soft:#6b595a; --gold:#c6a46b;
-  --line:rgba(58,45,46,.12); --shadow:0 18px 50px -24px rgba(58,45,46,.45);
+  --cream:#f7f5fd; --cream-2:#efeafb; --sand:#e4dcf5;
+  --rose:#b7a6eb; --rose-deep:#8f78d6; --rose-soft:#d6ccf2;  /* brand color #B7A6EB from the original Acuity page */
+  --plum:#332f45; --plum-soft:#645e7d; --gold:#9a86de;
+  --line:rgba(51,47,69,.12); --shadow:0 18px 50px -24px rgba(51,47,69,.42);
   --maxw:860px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -68,8 +68,8 @@ a{color:inherit}
 .hero::before{ /* soft decorative lash arcs */
   content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
   background:
-    radial-gradient(40% 24% at 12% 18%, rgba(183,110,121,.18), transparent 70%),
-    radial-gradient(42% 26% at 88% 30%, rgba(198,164,107,.16), transparent 70%);
+    radial-gradient(40% 24% at 12% 18%, rgba(183,166,235,.22), transparent 70%),
+    radial-gradient(42% 26% at 88% 30%, rgba(214,204,242,.20), transparent 70%);
 }
 .eyebrow{
   position:relative;text-transform:uppercase;letter-spacing:.42em;
@@ -107,7 +107,7 @@ section{padding:52px 0}
   display:flex;flex-direction:column;gap:10px;box-shadow:var(--shadow);
   transition:transform .18s ease,box-shadow .18s ease;position:relative;
 }
-.card:hover{transform:translateY(-3px);box-shadow:0 26px 60px -28px rgba(58,45,46,.5)}
+.card:hover{transform:translateY(-3px);box-shadow:0 26px 60px -28px rgba(51,47,69,.5)}
 .card-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
 .card h3{font-size:25px;font-weight:600;line-height:1.1}
 .price{font-family:'Jost';font-weight:600;font-size:18px;color:var(--rose-deep);white-space:nowrap}
