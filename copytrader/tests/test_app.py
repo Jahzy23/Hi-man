@@ -98,6 +98,7 @@ class Parsing(unittest.TestCase):
         self.assertIsNone(sources.scan_date("13/15/2026", "2026-08-22"))
         self.assertEqual(sources.scan_amount("Yes $1,001 -$15,000"), (1001, 15000))
         self.assertEqual(sources.scan_amount("$1,000,001-$5,000,000"), (1_000_001, 5_000_000))
+        self.assertEqual(sources.scan_amount("y0s $15,001 - $50.000"), (15001, 50000))
         self.assertEqual(sources.scan_amount("$1,00 -$15,000"), (None, None))
         self.assertEqual(sources.scan_side("purchase"), "buy")
         self.assertEqual(sources.scan_side("salo"), "sell")
@@ -114,6 +115,15 @@ class Parsing(unittest.TestCase):
         self.assertEqual([(t["ticker"], t["side"], t["asset_type"]) for t in trades],
                          [("AVGO", "buy", "stock"), (None, "sell", "other")])
         self.assertIn("2 rows read, 1 dropped", note)
+
+    def test_scan_side_glued_to_description(self):
+        def row(y, text, end):
+            return [(54, 60, y, "7"), (99, end, y, text), (572, 597, y, "6/12/2026"), (668, 723, y, "no $1,001-$15,000")]
+        pages = [row(100, "BROADCOM INC DISCRETIONARY ORDER TIME OF EXE purchBBe", 544)
+                 + row(114, "BROADCOM INC IN CONNECTION WITH A SALE", 500)]
+        trades, note = sources.President.parse(pages, "2026-08-22", {"BROADCOM INC": "AVGO"}.get)
+        self.assertEqual([(t["ticker"], t["side"]) for t in trades], [("AVGO", "buy")])
+        self.assertIn("1 rows read, 1 dropped", note)
 
     def test_names(self):
         class NoSearch:
@@ -267,7 +277,7 @@ class Copying(unittest.TestCase):
     def test_limits_pause_and_age(self):
         self.service.update_settings({"max_daily": 700})
         self.follow()
-        self.source.add("1", [trade(lo=15001, hi=50000), trade("BBB"), trade("OLD", trade_date=ago(90))])
+        self.source.add("1", [trade(lo=15001, hi=50000), trade("BBB"), trade("OLD", trade_date=ago(130))])
         self.sync()
         orders = self.db.all("SELECT ticker,notional FROM orders ORDER BY id")
         self.assertEqual(orders, [{"ticker": "AAA", "notional": 500}, {"ticker": "BBB", "notional": 200}])

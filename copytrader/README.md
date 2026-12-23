@@ -46,6 +46,8 @@ Both Alpaca modes read `ALPACA_KEY_ID` and `ALPACA_SECRET_KEY` from the environm
 
 - Disclosures are late by law: up to 45 days after the trade, sometimes longer. *Copy return* starts at the first close
   after publication for that reason. It ignores fees, slippage and taxes, and past results don't predict future ones.
+- Trump's reports have appeared up to 11 weeks after the trade, so buys are ignored only when older than 120 days
+  (change it in Settings).
 - Amounts are ranges, not exact figures.
 - Trump's scans list company names without tickers. A row is dropped when any field is unclear, and a name without one
   certain match gets no ticker. The trader page shows both counts. Compare with the linked original before relying on one.

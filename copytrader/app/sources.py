@@ -273,7 +273,8 @@ def scan_side(text):
 
 def scan_amount(text):
     """Only the form's fixed brackets are possible, so the digits must spell exactly one of them."""
-    digits = re.sub(r"\D", "", text)
+    # The Yes/No column before it is sometimes read with a digit in it, as in "y0s".
+    digits = re.sub(r"\D", "", re.sub(r"^\s*(y\w\w|n\w)\s*(?=[$S\d])", "", text, flags=re.I))
     for lo, hi in BRACKETS:
         if digits == f"{lo}{hi}":
             return lo, hi
@@ -331,6 +332,13 @@ class President:
                 row = sorted(r for r in runs if abs(r[2] - y) <= 6)
                 left = [r for r in row if r[1] <= x0 + 4 and r[0] < x0]
                 sides = [r for r in left if r[0] > x0 - 110 and scan_side(r[3])]
+                if not sides and left and left[-1][1] >= x0 - 45:
+                    # A long description can run into the side column and be read as one piece with it.
+                    start, end, _, whole = left[-1]
+                    text_part, _, word = whole.rpartition(" ")
+                    if text_part and scan_side(word):
+                        sides = [(end - 1, end, y, word)]
+                        left = left[:-1] + [(start, end - 5, y, text_part)]
                 date, (lo, hi) = scan_date(text, filed), scan_amount(" ".join(r[3] for r in row if r[0] >= x1 - 4))
                 # Column one is the row number; it can be glued to the name.
                 name = " ".join(r[3] for r in left if not sides or r[0] < sides[-1][0] - 4)

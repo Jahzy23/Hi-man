@@ -193,10 +193,12 @@ function chart(el, curve) {
   const ticks = [];
   for (let v = y0; v <= y1 + step / 2; v += step) ticks.push(v);
   const n = Math.min(5, curve.length), labels = [...Array(n).keys()].map(k => Math.round(k * (curve.length - 1) / Math.max(1, n - 1)));
+  const spanDays = (new Date(curve.at(-1)[0]) - new Date(curve[0][0])) / 864e5;
+  const tick = spanDays > 180 ? { month: "short", year: "numeric" } : { month: "short", day: "numeric" };
   el.innerHTML = `<div class="legend"><span style="--c:var(--series-1)">Copying</span><span style="--c:var(--series-2)">Same money in SPY</span></div>
     <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Copying ended at ${usd(curve.at(-1)[1], 0)} profit, SPY at ${usd(curve.at(-1)[2], 0)}">
     ${ticks.map(v => `<line x1="${left}" x2="${W - right}" y1="${y(v)}" y2="${y(v)}" stroke="var(${Math.abs(v) < step / 2 ? "--axis" : "--line"})"/><text x="${left - 8}" y="${y(v) + 4}" text-anchor="end">${usd(Math.abs(v) < step / 2 ? 0 : v, 0)}</text>`).join("")}
-    ${labels.map((i, k) => `<text x="${x(i)}" y="${H - 6}" text-anchor="${k === 0 ? "start" : k === n - 1 ? "end" : "middle"}">${new Date(curve[i][0] + "T12:00").toLocaleDateString("en-US", { month: "short", year: "numeric" })}</text>`).join("")}
+    ${labels.map((i, k) => `<text x="${x(i)}" y="${H - 6}" text-anchor="${k === 0 ? "start" : k === n - 1 ? "end" : "middle"}">${new Date(curve[i][0] + "T12:00").toLocaleDateString("en-US", tick)}</text>`).join("")}
     <path d="${path(2)}" fill="none" stroke="var(--series-2)" stroke-width="2" stroke-linejoin="round"/>
     <path d="${path(1)}" fill="none" stroke="var(--series-1)" stroke-width="2" stroke-linejoin="round"/>
     <line id="cross" y1="${top}" y2="${H - bottom}" stroke="var(--axis)" visibility="hidden"/></svg><div class="tip" hidden></div>`;

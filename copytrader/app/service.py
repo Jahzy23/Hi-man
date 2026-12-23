@@ -14,7 +14,7 @@ from .web import HttpError
 log = logging.getLogger("copytrader")
 
 DEFAULTS = {"max_order": 1000.0, "max_position": 5000.0, "max_daily": 5000.0,
-            "max_age_days": 60, "sync_hours": 6, "history_days": 730, "paused": 0, "scan_all": 0}
+            "max_age_days": 120, "sync_hours": 6, "history_days": 730, "paused": 0, "scan_all": 0}
 FOLLOW_DEFAULTS = {"mode": "manual", "sizing": "fixed", "amount": 500.0, "copy_sells": 1, "calls_as_stock": 1}
 MAX_ATTEMPTS = 5
 
