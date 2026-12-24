@@ -19,6 +19,21 @@ while it is running.
 The first load of Trump's filings is slow: they are scans, about 400 pages over two years, read on your computer at a
 few seconds a page. Each filing is read once. To load less, lower *History to load* in Settings before following him.
 
+## On your phone
+
+The app keeps running on your computer; the phone opens it over your Wi-Fi.
+
+1. Start it with `python -m app --phone`. If Windows asks about network access, allow it on private networks.
+2. On the computer, open **Settings** and scan the QR code with the phone's camera.
+3. Optional: use *Add to Home Screen* in the phone's browser menu to get an icon.
+
+The code holds a private key, and anyone who has it can place orders, so don't share it. To sign every phone out, stop
+the app, delete `data/phone.key` and start again. Without `--phone` the app accepts only this computer.
+
+The connection is plain HTTP, so use it only on a Wi-Fi you trust, and don't forward the port on your router. Away from
+home, install [Tailscale](https://tailscale.com) on both devices and replace the address in the link with the
+computer's Tailscale address; that traffic is encrypted.
+
 ## Accounts
 
 | `COPYTRADER_BROKER` | What happens |

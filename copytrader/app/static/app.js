@@ -226,8 +226,8 @@ async function disclosures() {
   await load();
 }
 
-function settings() {
-  const s = state.settings;
+async function settings() {
+  const s = state.settings, phone = await api("phone");
   const num = (k, label, min) => `<label>${label}<input type="number" name="${k}" value="${s[k]}" min="${min}" step="any" required></label>`;
   view.innerHTML = `<form id="settings">
     <fieldset><legend>Limits on every order</legend><p class="hint">A buy that would break a limit is reduced to fit, or left waiting for you.</p>
@@ -236,7 +236,12 @@ function settings() {
       <div class="row">${num("sync_hours", "Check every (hours)", 1)}${num("history_days", "History to load (days)", 30)}</div>
       <label class="check"><input type="checkbox" name="scan_all" ${s.scan_all ? "checked" : ""}>Load every member of Congress, to rank all of them</label>
       <p class="hint">Loading everyone takes about an hour the first time. Without it, only traders you follow are loaded.</p></fieldset>
-    <button class="primary">Save settings</button></form>`;
+    <button class="primary">Save settings</button></form>
+    <h2>Open on your phone</h2>${phone.link ? `<p class="hint">Connect the phone to the same Wi-Fi as this computer, then scan this code with its camera. It signs the phone in, so anyone who scans it can place orders here.</p>
+      <img class="qr" src="phone.svg" alt="QR code that opens Copy trader on your phone">
+      <p class="hint">Or open this link on the phone: <a href="${esc(phone.link)}">${esc(phone.link)}</a></p>`
+    : phone.on ? `<p class="hint">Phone access is on, but this computer isn't connected to a network.</p>`
+    : `<p class="hint">Off. To turn it on, stop the app and start it with <code>python -m app --phone</code>. A QR code to scan will appear here.</p>`}`;
   $("#settings").addEventListener("submit", e => {
     e.preventDefault();
     const d = new FormData(e.target), body = { scan_all: d.has("scan_all") ? 1 : 0 };

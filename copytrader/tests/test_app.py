@@ -1,5 +1,6 @@
 """python -m unittest discover tests   (offline)"""
 import datetime as dt
+import http.client
 import json
 import os
 import sys
@@ -374,6 +375,38 @@ class Copying(unittest.TestCase):
         self.assertEqual(status("sync", {"Origin": "http://evil.example", "Content-Type": "application/json"}, b"{}"), 403)
         self.assertEqual(status("sync", {"Content-Type": "text/plain"}, b"{}"), 400)
         self.assertEqual(status("sync", {"Content-Type": "application/json"}, b"{}"), 200)
+
+    def test_phone_needs_key(self):
+        server = make_server(self.service, 0, "sekret")
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        port = server.server_address[1]
+
+        def get(path, headers, source="127.0.0.2", method="GET", body=None):
+            c = http.client.HTTPConnection("127.0.0.1", port, source_address=(source, 0))
+            try:
+                c.request(method, path, body, headers)
+                r = c.getresponse()
+                r.read()
+                return r.status, r.getheader("Set-Cookie")
+            finally:
+                c.close()
+        # Another device, even when it claims the loopback Host.
+        for host in ("192.168.1.5:%d" % port, "127.0.0.1:%d" % port):
+            for path in ("/", "/api/state", "/api/phone", "/phone.svg", "/manifest.json", "/?key=wrong"):
+                self.assertEqual(get(path, {"Host": host})[0], 403, (host, path))
+        phone = {"Host": f"192.168.1.5:{port}"}
+        self.assertEqual(get("/api/state", {**phone, "Cookie": "copytrader_key=wrong"})[0], 403)
+        status, cookie = get("/?key=sekret", phone)
+        self.assertEqual(status, 303)
+        phone["Cookie"] = cookie.split(";")[0]
+        self.assertEqual(get("/api/state", phone)[0], 200)
+        post = {**phone, "Content-Type": "application/json"}
+        self.assertEqual(get("/api/sync", {**post, "Origin": f"http://192.168.1.5:{port}"}, method="POST", body="{}")[0], 200)
+        self.assertEqual(get("/api/sync", {**post, "Origin": "http://evil.example"}, method="POST", body="{}")[0], 403)
+        # The computer itself needs no key.
+        self.assertEqual(get("/api/state", {"Host": f"127.0.0.1:{port}"}, "127.0.0.1")[0], 200)
 
 
 if __name__ == "__main__":
