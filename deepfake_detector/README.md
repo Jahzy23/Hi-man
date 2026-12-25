@@ -5,7 +5,7 @@ video. It finds and tracks every face, scores each one with a neural classifier,
 and returns `likely_fake`, `likely_real`, `inconclusive` or `no_face` as JSON.
 
 **No trained model is included.** `detect` needs a `model.pt` that you produce
-with `train`. Until then there is no accuracy figure to quote.
+with `train`. The small benchmark below shows what to expect from a quick run.
 
 ## Install
 
@@ -31,6 +31,11 @@ PyTorch first, using the command from pytorch.org.
    media ends up in one split: fill in `split` (`train`, `val`, `test`) yourself,
    as the FaceForensics++ official split does.
 
+   Real and fake files must have the same kind of resolution and compression.
+   Otherwise the model learns the file format instead of the manipulation, and
+   the test score looks far better than it is. Re-encode both classes the same
+   way when their origins differ.
+
 2. Extract faces, train, measure:
 
        dfdetect prepare media.csv data/set1
@@ -38,7 +43,8 @@ PyTorch first, using the command from pytorch.org.
        dfdetect evaluate runs/first/model.pt data/set1
 
    Training downloads ImageNet weights from Hugging Face; `--no-pretrained`
-   avoids that at a large cost in accuracy. Use a GPU for real runs.
+   avoids that at a large cost in accuracy. If the download hangs behind a proxy,
+   set `HF_HUB_DISABLE_XET=1`. Use a GPU for real runs.
 
 3. Check files:
 
@@ -55,6 +61,24 @@ PyTorch first, using the command from pytorch.org.
 - **Verdict:** scores are calibrated on the validation split. The thresholds aim
   for at most 5 % errors per class there (`--max-error`); anything between them
   is `inconclusive`.
+
+## Benchmark
+
+A small CPU run, not a tuned model: ResNet-18, 6 epochs of 1,600 faces, still
+images only. Data: a 1,500-pair subset of DeepFakeFace (InsightFace swaps against
+IMDB-WIKI photos), with both classes resized to at most 400 pixels and saved as
+JPEG quality 80. No identity is shared between splits. AUC 0.5 is guessing, 1.0
+is perfect.
+
+| Training fakes | InsightFace swaps, 192 fake / 159 real | Stable Diffusion inpainting, 179 / 159 |
+|---|---|---|
+| Labelled swaps + self-blended | AUC 0.874 | AUC 0.721 |
+| Self-blended only | AUC 0.730 | AUC 0.580 |
+
+Neither model saw inpainted fakes in training. Both used labelled swaps in
+validation to pick the epoch and the thresholds. With most of the face covered,
+the first model still reaches 0.63 on the swaps, so part of its score comes from
+image differences outside the face.
 
 ## Limits
 
