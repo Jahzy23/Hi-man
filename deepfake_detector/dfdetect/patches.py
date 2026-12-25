@@ -1,7 +1,8 @@
-"""Native-resolution patches for whole-picture checks.
+"""Fixed-scale patches for whole-picture checks.
 
-Generators leave their traces in fine pixel statistics, which resizing wipes
-out, so pictures are cut into patches and never scaled.
+Every picture is scaled so that its short side equals the patch size. Picture
+size therefore cannot give a label away in training, and a model meets the same
+scale in use that it was trained on. The price is the finest pixel detail.
 """
 
 from __future__ import annotations
@@ -14,33 +15,33 @@ import numpy as np
 from .faces import CROP_SIZE, IMAGE_SUFFIXES, Face, Track, read_frames
 
 MIN_SIDE = 128  # smaller pictures hold too little evidence
-GRID = 3  # at most GRID x GRID patches per still picture
-
-
-def _starts(length: int) -> list[int]:
-    count = min(GRID, max(1, round(length / CROP_SIZE)))
-    if count == 1:
-        return [(length - CROP_SIZE) // 2]
-    return [round(v) for v in np.linspace(0, length - CROP_SIZE, count)]
+MAX_PATCHES = 3  # per picture, spread along the long side
 
 
 def cut_patches(frame: np.ndarray, time: float) -> list[Face]:
     height, width = frame.shape[:2]
-    if min(height, width) < MIN_SIDE:
+    short = min(height, width)
+    if short < MIN_SIDE:
         return []
-    padded = cv2.copyMakeBorder(frame, 0, max(0, CROP_SIZE - height), 0, max(0, CROP_SIZE - width), cv2.BORDER_REFLECT_101)
-    return [
-        Face(time, (x, y, min(CROP_SIZE, width), min(CROP_SIZE, height)), None,
-             padded[y : y + CROP_SIZE, x : x + CROP_SIZE].copy())
-        for y in _starts(padded.shape[0]) for x in _starts(padded.shape[1])
-    ]
+    scale = CROP_SIZE / short
+    size = (max(CROP_SIZE, round(width * scale)), max(CROP_SIZE, round(height * scale)))
+    small = cv2.resize(frame, size, interpolation=cv2.INTER_AREA if scale < 1 else cv2.INTER_LINEAR)
+    spare = max(size) - CROP_SIZE
+    count = min(MAX_PATCHES, max(1, round(max(size) / CROP_SIZE)))
+    offsets = [spare // 2] if count == 1 else [round(v) for v in np.linspace(0, spare, count)]
+    patches = []
+    for offset in offsets:
+        x, y = (offset, 0) if width >= height else (0, offset)
+        patches.append(Face(time, (x / scale, y / scale, short, short), None,
+                            small[y : y + CROP_SIZE, x : x + CROP_SIZE].copy()))
+    return patches
 
 
 def extract_patches(path: Path, fps: float = 4.0, max_frames: int = 64) -> list[Track]:
     """All patches of the file as one track, or no track if it is too small.
 
-    A still contributes its whole grid; each video frame contributes one patch,
-    walking over the grid from frame to frame.
+    A still contributes all its patches; each video frame contributes one,
+    moving along the picture from frame to frame.
     """
     still = path.suffix.lower() in IMAGE_SUFFIXES
     found: list[Face] = []

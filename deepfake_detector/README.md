@@ -5,7 +5,7 @@ Checks images and videos for two kinds of fake, each with its own model:
 | Kind | Looks for | Looks at |
 |---|---|---|
 | `face` | face swaps, reenactment, blended face edits | every face, tracked through the video |
-| `generated` | pictures made entirely by an AI generator | patches of the picture at original resolution |
+| `generated` | pictures made entirely by an AI generator | the whole picture, scaled to one fixed working size |
 
 `detect` runs one or both and returns one combined verdict as JSON.
 
@@ -70,8 +70,8 @@ PyTorch first, using the command from pytorch.org.
 
 - **Faces:** YuNet detector, up to 64 frames per video at 4 fps. Faces are linked
   into tracks by position, and the most suspicious track decides the verdict.
-- **Generated pictures:** up to 9 patches per photo, or one patch per sampled video
-  frame, scored without resizing and averaged.
+- **Generated pictures:** each picture is scaled to a 256-pixel short side and cut
+  into up to 3 patches, or one per sampled video frame; their scores are averaged.
 - **Training fakes (face model):** half are your labelled fakes, half are real faces blended
   onto altered copies of themselves ("self-blended images", CVPR 2022). The
   second kind teaches blending traces, not one generator's fingerprint, and
