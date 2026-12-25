@@ -80,7 +80,7 @@ PyTorch first, using the command from pytorch.org.
   for at most 5 % errors per class there (`--max-error`); anything between them
   is `inconclusive`.
 
-## Benchmark
+## Benchmark: manipulated faces
 
 A small CPU run, not a tuned model: ResNet-18, 6 epochs of 1,600 faces, still
 images only. Data: a 1,500-pair subset of DeepFakeFace (InsightFace swaps against
@@ -97,6 +97,27 @@ Neither model saw inpainted fakes in training. Both used labelled swaps in
 validation to pick the epoch and the thresholds. With most of the face covered,
 the first model still reaches 0.63 on the swaps, so part of its score comes from
 image differences outside the face.
+
+On the same test photos in their original size and format, the first model scores
+AUC 0.869 on the swaps.
+
+## Benchmark: generated pictures
+
+Also ResNet-18 on a CPU: 6 epochs of 2,400 crops. Trained on 601 COCO photos and
+1,803 pictures from Stable Diffusion 2.1, SDXL and DALL-E 3 (Defactify dataset),
+tested on original files with captions not used in training.
+
+| Test fakes | AUC | Fakes flagged | Photos wrongly flagged |
+|---|---|---|---|
+| Generators seen in training | 0.984 | 692 of 759 | 12 of 253 |
+| Stable Diffusion 3, unseen | 0.898 | 138 of 253 | the same 12 |
+| Midjourney v6, unseen | 0.891 | 153 of 253 | the same 12 |
+| Stable Diffusion 1.5 portraits against IMDB-WIKI photos, unseen | 0.873 | 180 of 250 | 39 of 250 |
+
+With every picture brought to one size and JPEG quality first, the AUCs are
+0.980, 0.878, 0.879 and 0.860, so file format explains little of the score.
+False alarms triple on photos from another source (last row). Add real photos
+like the ones you will check to the training data.
 
 ## Limits
 
