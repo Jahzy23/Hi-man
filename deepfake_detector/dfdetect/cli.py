@@ -38,7 +38,7 @@ def _error_rate(text: str) -> float:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="dfdetect", description="Face-manipulation detection for images and video.")
+    parser = argparse.ArgumentParser(prog="dfdetect", description="Deepfake detection for images and video.")
     commands = parser.add_subparsers(dest="command", required=True)
     cores = os.cpu_count() or 1
 
@@ -49,7 +49,9 @@ def build_parser() -> argparse.ArgumentParser:
     compute.add_argument("--device", default="auto", help="auto, cpu, cuda, cuda:1, mps")
     compute.add_argument("--batch", type=_positive_int, default=32)
 
-    p = commands.add_parser("prepare", parents=[sampling], help="extract face crops from a labelled manifest")
+    p = commands.add_parser("prepare", parents=[sampling], help="extract training crops from a labelled manifest")
+    p.add_argument("--kind", choices=["face", "generated"], default="face",
+                   help="face: manipulated faces; generated: fully AI-generated pictures")
     p.add_argument("manifest", type=Path, help="CSV with path,label,group[,split]")
     p.add_argument("out", type=Path)
     p.add_argument("--workers", type=_positive_int, default=cores)
@@ -60,10 +62,10 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--backbone", default="tf_efficientnet_b4.ns_jft_in1k", help="any timm image model")
     p.add_argument("--no-pretrained", action="store_true", help="start from random weights (no Hugging Face download)")
     p.add_argument("--epochs", type=_positive_int, default=20)
-    p.add_argument("--samples", type=_positive_int, default=16000, help="faces drawn per epoch")
+    p.add_argument("--samples", type=_positive_int, default=16000, help="crops drawn per epoch")
     p.add_argument("--lr", type=_positive, default=3e-4)
     p.add_argument("--blend-share", type=_share, default=0.5,
-                   help="share of fakes that are self-blended; always 1 without labelled fakes")
+                   help="face data only: share of fakes that are self-blended; always 1 without labelled fakes")
     p.add_argument("--max-error", type=_error_rate, default=0.05, help="target error rate per class for the verdict thresholds")
     p.add_argument("--workers", type=int, default=cores)
     p.add_argument("--seed", type=int, default=0)
@@ -77,6 +79,7 @@ def build_parser() -> argparse.ArgumentParser:
     p = commands.add_parser("detect", parents=[sampling, compute], help="analyse images or videos, one JSON object per line")
     p.add_argument("model", type=Path)
     p.add_argument("media", type=Path, nargs="+")
+    p.add_argument("--also", type=Path, metavar="MODEL", help="second model, for the other kind of fake")
     return parser
 
 
@@ -84,7 +87,7 @@ def run(args: argparse.Namespace) -> int:
     if args.command == "prepare":
         from .dataset import prepare
 
-        report = prepare(args.manifest, args.out, args.fps, args.max_frames, args.workers)
+        report = prepare(args.manifest, args.out, args.kind, args.fps, args.max_frames, args.workers)
         print(json.dumps(report, indent=2))
         return 0
 
@@ -108,7 +111,7 @@ def run(args: argparse.Namespace) -> int:
     from .detect import Detector
     from .faces import MediaError
 
-    detector = Detector(args.model, device, args.batch)
+    detector = Detector([args.model] + ([args.also] if args.also else []), device, args.batch)
     failed = False
     for path in args.media:
         try:

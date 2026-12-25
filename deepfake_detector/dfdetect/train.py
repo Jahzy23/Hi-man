@@ -11,7 +11,7 @@ import torch
 from torch import nn
 from torch.utils.data import DataLoader
 
-from .dataset import Crop, EvalSet, TrainSet, load_index
+from .dataset import Crop, EvalSet, TrainSet, dataset_kind, load_index
 from .model import Classifier, load_checkpoint, save_checkpoint
 from .scoring import Calibration, fit_calibration, media_logit, roc_auc
 
@@ -51,10 +51,11 @@ def score_split(model: Classifier, crops: list[Crop], device: torch.device, batc
 def train(data: Path, out: Path, *, backbone: str, pretrained: bool, epochs: int, samples: int, batch: int, lr: float,
           blend_share: float, max_error: float, workers: int, device: torch.device, seed: int) -> dict:
     torch.manual_seed(seed)
+    kind = dataset_kind(data)
     train_set = TrainSet(load_index(data, "train"), samples, blend_share, seed)
     val_crops = load_index(data, "val")
     if not any(c.label == 0 for c in val_crops):
-        raise ValueError("the validation split has no real faces")
+        raise ValueError("the validation split has no real media")
     model = Classifier(backbone, pretrained).to(device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=0.02)
     steps = epochs * (samples // batch)
@@ -84,7 +85,8 @@ def train(data: Path, out: Path, *, backbone: str, pretrained: bool, epochs: int
                 scaler.update()
                 schedule.step()
                 total += loss.item()
-            logits, labels, source = score_split(model, val_crops, device, batch, workers, allow_blended=True)
+            logits, labels, source = score_split(model, val_crops, device, batch, workers,
+                                                 allow_blended=kind == "face")
             row = {"epoch": epoch + 1, "train_loss": total / len(loader),
                    "val_auc": roc_auc(logits, labels), "val_fakes": source}
             print(json.dumps(row), flush=True)
@@ -97,16 +99,18 @@ def train(data: Path, out: Path, *, backbone: str, pretrained: bool, epochs: int
                     print(f"epoch {epoch + 1} not saved: {error}", flush=True)
                     continue
                 best = row
-                save_checkpoint(out / "model.pt", model, calibration, {**row, "pretrained": pretrained, "seed": seed})
+                save_checkpoint(out / "model.pt", model, kind, calibration, {**row, "pretrained": pretrained, "seed": seed})
     if best is None:
         raise RuntimeError("no epoch produced a usable model")
     return best
 
 
 def evaluate(checkpoint: Path, data: Path, split: str, batch: int, workers: int, device: torch.device) -> dict:
-    model, calibration, _ = load_checkpoint(checkpoint, device)
+    model, kind, calibration = load_checkpoint(checkpoint, device)
+    if kind != dataset_kind(data):
+        raise ValueError(f"the model checks {kind!r} but the dataset was prepared for {dataset_kind(data)!r}")
     logits, labels, _ = score_split(model, load_index(data, split), device, batch, workers, allow_blended=False)
-    return {"split": split, **verdict_report(logits, labels, calibration)}
+    return {"kind": kind, "split": split, **verdict_report(logits, labels, calibration)}
 
 
 def verdict_report(logits: np.ndarray, labels: np.ndarray, calibration: Calibration) -> dict:

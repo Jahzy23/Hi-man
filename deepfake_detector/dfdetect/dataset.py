@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import hashlib
+import json
 from collections import defaultdict
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass
@@ -15,6 +16,8 @@ import torch
 from torch.utils.data import Dataset
 
 from .faces import CROP_SIZE, FaceDetector, MediaError, extract_tracks
+from .patches import extract_patches
+from .scoring import KINDS
 from .synth import degrade, self_blend
 
 SPLITS = ("train", "val", "test")
@@ -118,14 +121,17 @@ def _init_worker() -> None:
     _detector = FaceDetector()
 
 
-def _extract_one(job: tuple[Media, Path, float, int]) -> tuple[list[dict], str | None]:
-    item, out, fps, max_frames = job
+def _extract_one(job: tuple[Media, Path, str, float, int]) -> tuple[list[dict], str | None]:
+    item, out, kind, fps, max_frames = job
     try:
-        tracks = extract_tracks(item.path, _detector, fps, max_frames)
+        if kind == "face":
+            tracks = extract_tracks(item.path, _detector, fps, max_frames)
+        else:
+            tracks = extract_patches(item.path, fps, max_frames)
     except MediaError as error:
         return [], str(error)
     if not tracks:
-        return [], f"no face found: {item.path}"
+        return [], f"{'no face found' if kind == 'face' else 'picture too small'}: {item.path}"
     if item.split != "test" and item.label == 1:
         # Which person was swapped is unknown; keep only the dominant face so
         # that untouched bystanders are not taught as fake.
@@ -141,19 +147,20 @@ def _extract_one(job: tuple[Media, Path, float, int]) -> tuple[list[dict], str |
             file.write_bytes(encoded.tobytes())
             rows.append({
                 "file": file.relative_to(out).as_posix(), "media": name, "label": item.label, "split": item.split,
-                "track": t, "landmarks": " ".join(f"{v:.2f}" for v in face.landmarks.ravel()),
+                "track": t, "landmarks": "" if face.landmarks is None else " ".join(f"{v:.2f}" for v in face.landmarks.ravel()),
             })
     return rows, None
 
 
-def prepare(manifest: Path, out: Path, fps: float, max_frames: int, workers: int) -> dict:
+def prepare(manifest: Path, out: Path, kind: str, fps: float, max_frames: int, workers: int) -> dict:
     items = read_manifest(manifest)
     if (out / "index.csv").exists():
         raise ValueError(f"{out} already holds a prepared dataset; choose another folder")
     out.mkdir(parents=True, exist_ok=True)
+    (out / "dataset.json").write_text(json.dumps({"kind": kind}), encoding="utf-8")
     rows, skipped = [], []
     with ProcessPoolExecutor(workers, initializer=_init_worker) as pool:
-        for found, problem in pool.map(_extract_one, [(i, out, fps, max_frames) for i in items]):
+        for found, problem in pool.map(_extract_one, [(i, out, kind, fps, max_frames) for i in items]):
             rows += found
             if problem:
                 skipped.append(problem)
@@ -163,7 +170,7 @@ def prepare(manifest: Path, out: Path, fps: float, max_frames: int, workers: int
         writer.writerows(rows)
     media = {(r["media"], r["split"], r["label"]) for r in rows}
     counts = {s: {n: sum(m[1:] == (s, v) for m in media) for n, v in LABELS.items()} for s in SPLITS}
-    return {"media": counts, "crops": len(rows), "skipped": skipped}
+    return {"kind": kind, "media": counts, "crops": len(rows), "skipped": skipped}
 
 
 @dataclass
@@ -172,14 +179,22 @@ class Crop:
     media: str
     label: int
     track: int
-    landmarks: np.ndarray
+    landmarks: np.ndarray | None
+
+
+def dataset_kind(data: Path) -> str:
+    file = data / "dataset.json"
+    kind = json.loads(file.read_text(encoding="utf-8"))["kind"] if file.exists() else "face"
+    if kind not in KINDS:
+        raise ValueError(f"{file}: unknown kind {kind!r}")
+    return kind
 
 
 def load_index(data: Path, split: str) -> list[Crop]:
     with (data / "index.csv").open(newline="", encoding="utf-8") as f:
         return [
             Crop(data / r["file"], r["media"], int(r["label"]), int(r["track"]),
-                 np.array(r["landmarks"].split(), np.float32).reshape(5, 2))
+                 np.array(r["landmarks"].split(), np.float32).reshape(5, 2) if r["landmarks"] else None)
             for r in csv.DictReader(f)
             if r["split"] == split
         ]
@@ -214,7 +229,11 @@ class TrainSet(Dataset):
                     media[c.media].append(c)
             self.by_media[label] = list(media.values())
         if not self.by_media[0]:
-            raise ValueError("the training split has no real faces")
+            raise ValueError("the training split has no real media")
+        if crops[0].landmarks is None:  # blending imitates face edits only
+            blend_share = 0.0
+            if not self.by_media[1]:
+                raise ValueError("training on generated pictures needs labelled fakes")
         self.blend_share = blend_share if self.by_media[1] else 1.0
         self.length, self.seed, self.epoch = length, seed, 0
 

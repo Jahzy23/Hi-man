@@ -10,6 +10,7 @@ from dataclasses import asdict, dataclass
 import numpy as np
 
 MIN_TRACK_FACES = 3
+KINDS = ("face", "generated")  # manipulated faces, fully generated pictures
 
 
 def media_logit(track_logits: list[np.ndarray]) -> tuple[float, int]:
@@ -96,6 +97,22 @@ def fit_calibration(logits: np.ndarray, labels: np.ndarray, source: str, max_err
     if real_below > fake_above:  # classes separate: any cut between them satisfies both limits
         real_below = fake_above = (real_below + fake_above) / 2
     return Calibration(scale, bias, real_below, fake_above, source, positives, negatives)
+
+
+def combine_verdicts(verdicts: list[str]) -> str:
+    """One verdict from several checks.
+
+    Any fake finding decides. `no_face` says nothing about the picture itself,
+    so another check may still clear the file.
+    """
+    if len(verdicts) == 1:
+        return verdicts[0]
+    if "likely_fake" in verdicts:
+        return "likely_fake"
+    informative = [v for v in verdicts if v != "no_face"]
+    if informative and all(v == "likely_real" for v in informative):
+        return "likely_real"
+    return "inconclusive"
 
 
 def roc_auc(scores: np.ndarray, labels: np.ndarray) -> float:

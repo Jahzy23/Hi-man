@@ -32,9 +32,11 @@ class MediaError(Exception):
 
 @dataclass
 class Face:
+    """One analysed region: a face crop, or a picture patch from patches.py."""
+
     time: float  # seconds from the start of the video, 0 for images
     box: tuple[float, float, float, float]  # x, y, width, height in frame pixels
-    landmarks: np.ndarray  # (5, 2) crop pixels: two eyes, nose, two mouth corners
+    landmarks: np.ndarray | None  # (5, 2) crop pixels: two eyes, nose, two mouth corners; None for patches
     crop: np.ndarray  # CROP_SIZE x CROP_SIZE x 3, BGR, uint8
 
 

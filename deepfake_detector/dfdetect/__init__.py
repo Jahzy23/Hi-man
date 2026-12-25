@@ -1,1 +1,1 @@
-"""Face-manipulation (deepfake) detection for images and video."""
+"""Deepfake detection for images and video: manipulated faces and generated pictures."""

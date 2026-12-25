@@ -1,8 +1,13 @@
 # dfdetect
 
-Detects manipulated faces (face swaps, reenactment, blended edits) in images and
-video. It finds and tracks every face, scores each one with a neural classifier,
-and returns `likely_fake`, `likely_real`, `inconclusive` or `no_face` as JSON.
+Checks images and videos for two kinds of fake, each with its own model:
+
+| Kind | Looks for | Looks at |
+|---|---|---|
+| `face` | face swaps, reenactment, blended face edits | every face, tracked through the video |
+| `generated` | pictures made entirely by an AI generator | patches of the picture at original resolution |
+
+`detect` runs one or both and returns one combined verdict as JSON.
 
 **No trained model is included.** `detect` needs a `model.pt` that you produce
 with `train`. The small benchmark below shows what to expect from a quick run.
@@ -46,15 +51,28 @@ PyTorch first, using the command from pytorch.org.
    avoids that at a large cost in accuracy. If the download hangs behind a proxy,
    set `HF_HUB_DISABLE_XET=1`. Use a GPU for real runs.
 
-3. Check files:
+   For fully generated pictures, use a second manifest and `--kind generated`.
+   Labelled fakes are required here. Use the prompt or source photo as `group`:
 
-       dfdetect detect runs/first/model.pt clip.mp4 photo.jpg
+       dfdetect prepare pictures.csv data/gen1 --kind generated
+       dfdetect train data/gen1 runs/gen
+
+3. Check files, with one model or both:
+
+       dfdetect detect runs/first/model.pt --also runs/gen/model.pt clip.mp4 photo.jpg
+
+   Each line has a combined `verdict`, the result of each check under `checks`,
+   and `not_checked` for a kind of fake no model was given for. The combined
+   verdict is `likely_fake` if either check says so and `likely_real` only if
+   nothing disagrees. Two checks also mean two chances of a false alarm.
 
 ## How it works
 
 - **Faces:** YuNet detector, up to 64 frames per video at 4 fps. Faces are linked
   into tracks by position, and the most suspicious track decides the verdict.
-- **Training fakes:** half are your labelled fakes, half are real faces blended
+- **Generated pictures:** up to 9 patches per photo, or one patch per sampled video
+  frame, scored without resizing and averaged.
+- **Training fakes (face model):** half are your labelled fakes, half are real faces blended
   onto altered copies of themselves ("self-blended images", CVPR 2022). The
   second kind teaches blending traces, not one generator's fingerprint, and
   makes training possible with real footage only.
@@ -82,14 +100,13 @@ image differences outside the face.
 
 ## Limits
 
-- Fully generated images or video (diffusion, GAN portraits), lip-sync-only edits
-  and cloned audio are not what self-blending teaches. Add labelled examples and
-  measure them separately.
+- Sound is not analysed, so cloned voices go unnoticed. Lip-sync-only edits need
+  labelled examples in the face training data.
 - Accuracy usually drops on generators, cameras and compression absent from the
   training data. Test on a dataset you did not train on before relying on it.
 - With no labelled fakes in validation, `detect` adds a `warning`: its
   probabilities then only describe synthetic pseudo-fakes.
-- Faces smaller than 48 pixels are skipped.
+- Faces smaller than 48 pixels and pictures smaller than 128 pixels are skipped.
 - A verdict is a lead for a human reviewer, not proof.
 
 `dfdetect/assets/yunet.onnx` comes from ShiqiYu/libfacedetection.train (BSD

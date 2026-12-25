@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "dfdetect"
 version = "0.1.0"
-description = "Face-manipulation (deepfake) detection for images and video"
+description = "Deepfake detection for images and video: manipulated faces and generated pictures"
 requires-python = ">=3.11"
 dependencies = [
     "numpy>=2",

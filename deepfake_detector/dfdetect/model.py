@@ -10,7 +10,7 @@ import torch
 from torch import nn
 
 from .faces import CROP_MARGIN, CROP_SIZE
-from .scoring import Calibration
+from .scoring import KINDS, Calibration
 
 FORMAT = 1
 
@@ -36,17 +36,17 @@ def pick_device(name: str) -> torch.device:
     return torch.device(name)
 
 
-def save_checkpoint(path: Path, model: Classifier, calibration: Calibration, info: dict) -> None:
+def save_checkpoint(path: Path, model: Classifier, kind: str, calibration: Calibration, info: dict) -> None:
     temporary = path.with_suffix(".tmp")
     torch.save({
-        "format": FORMAT, "backbone": model.backbone_name, "crop_size": CROP_SIZE, "crop_margin": CROP_MARGIN,
+        "format": FORMAT, "kind": kind, "backbone": model.backbone_name, "crop_size": CROP_SIZE, "crop_margin": CROP_MARGIN,
         "state": {k: v.cpu() for k, v in model.state_dict().items()},
         "calibration": calibration.to_dict(), "info": info,
     }, temporary)
     temporary.replace(path)
 
 
-def load_checkpoint(path: Path, device: torch.device) -> tuple[Classifier, Calibration, dict]:
+def load_checkpoint(path: Path, device: torch.device) -> tuple[Classifier, str, Calibration]:
     try:
         data = torch.load(path, map_location="cpu", weights_only=True)
     except (pickle.UnpicklingError, EOFError) as error:
@@ -55,6 +55,9 @@ def load_checkpoint(path: Path, device: torch.device) -> tuple[Classifier, Calib
         raise ValueError(f"{path} is not a dfdetect checkpoint")
     if (data["crop_size"], data["crop_margin"]) != (CROP_SIZE, CROP_MARGIN):
         raise ValueError(f"{path} was trained with different crop settings")
+    kind = data.get("kind", "face")  # checkpoints from before the second check are face models
+    if kind not in KINDS:
+        raise ValueError(f"{path} is for an unknown check: {kind}")
     model = Classifier(data["backbone"])
     model.load_state_dict(data["state"])
-    return model.to(device).eval(), Calibration(**data["calibration"]), data["info"]
+    return model.to(device).eval(), kind, Calibration(**data["calibration"])
